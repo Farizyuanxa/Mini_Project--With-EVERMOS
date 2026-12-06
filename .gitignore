@@ -1,0 +1,7 @@
+bin/
+uploads/
+.env
+*.log
+*.swp
+*.swo
+.DS_Store

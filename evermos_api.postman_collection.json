@@ -1,0 +1,993 @@
+{
+  "info": {
+    "_postman_id": "a7f2b9e4-3c18-4e6b-9f02-112233445566",
+    "name": "PBI Backend Developer Evermos - REST API",
+    "description": "Official Postman Collection v2.1 for PBI Backend Developer Evermos REST API (Auth, User Profile, Alamat, Wilayah EMSIFA, Kategori, Produk & Photo Upload, Transaksi).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Public endpoint to verify API and MySQL database connectivity."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"no_telp\": \"081234567890\",\n  \"kata_sandi\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a new user and automatically create a default store in an atomic DB transaction."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData && jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@example.com\",\n  \"kata_sandi\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticate using email or no_telp and kata_sandi. Automatically saves the returned JWT into {{token}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Profile",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/user/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Retrieve authenticated user profile along with store details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso Updated\",\n  \"email\": \"budi.updated@example.com\",\n  \"no_telp\": \"081298765432\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/user/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Update nama, email, and/or no_telp for the authenticated user."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Alamat",
+      "item": [
+        {
+          "name": "List Alamat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/alamat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "alamat"
+              ]
+            },
+            "description": "List all shipping addresses owned by the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Alamat by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get details of a single address owned by the authenticated user (Anti-IDOR)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Alamat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul_alamat\": \"Rumah Utama\",\n  \"nama_penerima\": \"Budi Santoso\",\n  \"no_telp_penerima\": \"081234567890\",\n  \"detail_alamat\": \"Jl. Asia Afrika No. 10, Bandung\",\n  \"id_provinsi\": \"32\",\n  \"id_kota\": \"3273\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/alamat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "alamat"
+              ]
+            },
+            "description": "Create a new address; id_provinsi and id_kota are validated against EMSIFA API to auto-fill nama_provinsi and nama_kota."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Alamat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul_alamat\": \"Kantor\",\n  \"nama_penerima\": \"Budi Santoso\",\n  \"no_telp_penerima\": \"081234567890\",\n  \"detail_alamat\": \"Jl. Jenderal Sudirman No. 25, Jakarta\",\n  \"id_provinsi\": \"31\",\n  \"id_kota\": \"3171\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Update an existing address owned by the authenticated user (Anti-IDOR)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Alamat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/alamat/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "alamat",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete an address owned by the authenticated user (Anti-IDOR)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wilayah (Proxy EMSIFA)",
+      "item": [
+        {
+          "name": "Get Provinsi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wilayah/provinsi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wilayah",
+                "provinsi"
+              ]
+            },
+            "description": "Fetch all Indonesian provinces via EMSIFA proxy."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Kota by Provinsi ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wilayah/kota/:provinsi_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wilayah",
+                "kota",
+                ":provinsi_id"
+              ],
+              "variable": [
+                {
+                  "key": "provinsi_id",
+                  "value": "32"
+                }
+              ]
+            },
+            "description": "Fetch regencies/cities for the specified provinsi_id via EMSIFA proxy."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "List Kategori",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            },
+            "description": "Public endpoint to list all product categories."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Kategori by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kategori/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Public endpoint to get a category by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Kategori (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"Busana Muslim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kategori",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori"
+              ]
+            },
+            "description": "Admin-only endpoint (is_admin=true) to create a new category."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Kategori (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"Busana Muslim & Aksesoris\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kategori/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Admin-only endpoint (is_admin=true) to update an existing category."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Kategori (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kategori/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kategori",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Admin-only endpoint (is_admin=true) to delete a category."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Produk",
+      "item": [
+        {
+          "name": "List Produk (Pagination & Filter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk?page=1&limit=10&nama_produk=&category_id=&min_harga=&max_harga=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "nama_produk",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "category_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toko_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "min_harga",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "max_harga",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Public endpoint to list products with pagination and optional filters."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Produk by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Public endpoint to retrieve product details along with attached foto_produk list."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Produk",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": 1,\n  \"nama_produk\": \"Baju Koko Katun Premium\",\n  \"harga\": 150000,\n  \"stok\": 25,\n  \"deskripsi\": \"Baju koko lengan panjang bahan katun madina.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/produk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk"
+              ]
+            },
+            "description": "Create a new product automatically linked to the authenticated user's toko_id from JWT claims."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Produk",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": 1,\n  \"nama_produk\": \"Baju Koko Katun Premium Edisi Lebaran\",\n  \"harga\": 165000,\n  \"stok\": 20,\n  \"deskripsi\": \"Bahan katun madina adem dan nyaman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/produk/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Update a product owned by the authenticated user's store (Anti-IDOR)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Produk",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a product owned by the authenticated user's store (Anti-IDOR)."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Foto Produk (Multipart)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fotos",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select one or more image files (.jpg, .jpeg, .png, .webp), max 2MB per file."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/produk/:id/foto",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                ":id",
+                "foto"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Upload one or more product photos (.jpg, .jpeg, .png, .webp, max 2MB per file) for a product owned by the authenticated user's store."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transaksi",
+      "item": [
+        {
+          "name": "Checkout Transaksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alamat_id\": 1,\n  \"items\": [\n    {\n      \"produk_id\": 1,\n      \"kuantitas\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transaksi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi"
+              ]
+            },
+            "description": "Create a checkout transaction atomically (validates alamat ownership, checks and deducts stock, snapshots log_produk, generates unique INV-* code, and creates detail_transaksi)."
+          },
+          "response": []
+        },
+        {
+          "name": "List Transaksi",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/transaksi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi"
+              ]
+            },
+            "description": "List transactions belonging to the authenticated user (Anti-IDOR)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Transaksi by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/transaksi/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transaksi",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get details of a single transaction and its line-item log_produk snapshots owned by the authenticated user (Anti-IDOR)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

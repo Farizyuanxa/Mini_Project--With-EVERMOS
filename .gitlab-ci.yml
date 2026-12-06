@@ -1,0 +1,40 @@
+image: golang:1.22-alpine
+
+variables:
+  GOPATH: "$CI_PROJECT_DIR/.go"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .go/pkg/mod/
+
+stages:
+  - lint
+  - test
+  - build
+
+lint_code:
+  stage: lint
+  script:
+    - go vet ./...
+
+unit_test:
+  stage: test
+  variables:
+    CGO_ENABLED: "1"
+  before_script:
+    - apk add --no-cache gcc musl-dev
+  script:
+    - go test -v -race ./...
+
+build_binary:
+  stage: build
+  variables:
+    CGO_ENABLED: "0"
+  script:
+    - mkdir -p bin
+    - go build -o bin/evermos-api ./cmd/api
+  artifacts:
+    paths:
+      - bin/evermos-api
+    expire_in: 1 week
